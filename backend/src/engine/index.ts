@@ -37,16 +37,16 @@ async function startEngineWorker() {
       await redisClient.set(`orderId:${orderId}`, JSON.stringify(order));
 
       // mapping the makerId to the makerOrder/the order after the trade
-      // trades.forEach(async(trade: Trade) => {
-      //   const makerOrder = engine.getOrder(trade.makerId);
-      //   if(!makerOrder){
-      //     continue;
-      //   }
-      //   await redisClient.set(
-      //     `orderId:${trade.makerId}`,
-      //     JSON.stringify(makerOrder),
-      //   );
-      // });
+      for (const trade of trades) {
+        const makerOrder = engine.getOrder(trade.makerId);
+        if (!makerOrder) {
+          continue;
+        }
+        await redisClient.set(
+          `makerOrderId:${trade.makerId}`,
+          JSON.stringify(makerOrder),
+        );
+      }
 
       // worker to get the orderbook mapped to a specific market
       const normalizedMarket = input.market.trim().toUpperCase();

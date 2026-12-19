@@ -5,7 +5,6 @@ import express, { type Application } from "express";
 import cookieParser from "cookie-parser";
 import authRoutes from "./routes/auth.routes.js";
 import orderRoutes from "./routes/order.routes.js";
-import { createRedisClient } from "./lib/redis.js";
 
 const app: Application = express();
 
