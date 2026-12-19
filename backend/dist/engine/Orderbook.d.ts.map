@@ -1,1 +1,0 @@
-{"version":3,"file":"Orderbook.d.ts","sourceRoot":"","sources":["../../src/engine/Orderbook.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,KAAK,EAAE,MAAM,mBAAmB,CAAC;AAC/C,OAAO,KAAK,EAAE,KAAK,EAAE,MAAM,mBAAmB,CAAC;AAE/C,qBAAa,SAAS;IAEpB,IAAI,EAAE,KAAK,EAAE,CAAM;IAGnB,IAAI,EAAE,KAAK,EAAE,CAAM;IAInB,QAAQ,CAAC,aAAa,EAAE,KAAK,WA6D5B;CACF"}
