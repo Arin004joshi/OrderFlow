@@ -43,7 +43,7 @@ async function startEngineWorker() {
           continue;
         }
         await redisClient.set(
-          `makerOrderId:${trade.makerId}`,
+          `orderId:${trade.makerId}`,
           JSON.stringify(makerOrder),
         );
       }
