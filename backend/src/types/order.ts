@@ -18,3 +18,8 @@ export interface Trade {
   takerId: string;
   makerId: string;
 }
+
+export interface ClientMessage {
+  action: "SUBSCRIBE" | "UNSUBSCRIBE";
+  market: string;
+}

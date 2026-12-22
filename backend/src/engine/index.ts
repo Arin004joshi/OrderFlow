@@ -58,6 +58,20 @@ async function startEngineWorker() {
         `orderbook:${normalizedMarket}`,
         JSON.stringify(snapShot),
       );
+
+      //worker to publish the updated orderbook to redis Pub/Sub so that the websocket server can retrieve the updated "snapshot" from redis Pub/Sub
+
+      // here the 1st arg will be 'channel' and the 2nd one will be the 'message'
+      // 
+      await redisClient.publish(
+        `orderbook:${normalizedMarket}`,
+        JSON.stringify({
+          type: "BOOK_UPDATED",
+          market: normalizedMarket,
+          trades,
+          orderbook: snapShot,
+        }),
+      );
     } catch (error: any) {
       console.error("Error processing order from queue:", error);
     }
