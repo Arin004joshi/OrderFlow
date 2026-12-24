@@ -1,26 +1,70 @@
 // use prisma-8
 
 capabilities {
-  +postgres18
+  +postgres16
   +postgresDriver
 }
 
 model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  id            UuidString         @id @onCreate(uuid())
+  email         String             @unique
+  password_hash String
+  created_at    DateTime           @default(now()) @onCreate(now())
+
+  balances      Balance[]
+  orders        Order[]
+  buy_trades    Trade[]            @relation("BuyerTrades")
+  sell_trades   Trade[]            @relation("SellerTrades")
+
+  @@map("users")
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model Balance {
+  id        UuidString @id @onCreate(uuid())
+  user_id   UuidString
+  asset     String
+  available Decimal
+  locked    Decimal    @default(0)
+
+  user      User       @relation(fields: [user_id], references: [id])
+
+  @@unique([user_id, asset])
+  @@map("balances")
+}
+
+model Order {
+  id               UuidString @id @onCreate(uuid())
+  user_id          UuidString
+  market           String
+  side             String
+  price            Decimal
+  initial_quantity Decimal
+  filled_quantity  Decimal    @default(0)
+  status           String     @default("OPEN")
+  created_at       DateTime   @default(now()) @onCreate(now())
+
+  user             User       @relation(fields: [user_id], references: [id])
+  maker_trades     Trade[]    @relation("MakerOrderTrades")
+  taker_trades     Trade[]    @relation("TakerOrderTrades")
+
+  @@map("orders")
+}
+
+model Trade {
+  id             UuidString @id @onCreate(uuid())
+  market         String
+  price          Decimal
+  quantity       Decimal
+  buyer_id       UuidString
+  seller_id      UuidString
+  maker_order_id UuidString
+  taker_order_id UuidString
+  executed_at    DateTime   @default(now()) @onCreate(now())
+
+  buyer          User       @relation("BuyerTrades", fields: [buyer_id], references: [id])
+  seller         User       @relation("SellerTrades", fields: [seller_id], references: [id])
+  maker_order    Order      @relation("MakerOrderTrades", fields: [maker_order_id], references: [id])
+  taker_order    Order      @relation("TakerOrderTrades", fields: [taker_order_id], references: [id])
+
+  @@map("trades")
 }
