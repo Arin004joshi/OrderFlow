@@ -1,8 +1,14 @@
+import "dotenv/config";
 import { WebSocketServer, WebSocket } from "ws";
 import { createRedisClient } from "../lib/redis.js";
 import type { ClientMessage } from "../types/order.js";
 
-const wss = new WebSocketServer({ port: 8080 });
+const wsPort = Number(process.env.WS_PORT);
+if (!Number.isInteger(wsPort) || wsPort < 1 || wsPort > 65535) {
+  throw new Error("WS_PORT must be a valid TCP port");
+}
+
+const wss = new WebSocketServer({ port: wsPort });
 
 // a redis client to retrieve all the 'published' items(i do not know what are they called) from the engine/index.ts
 const subClient = await createRedisClient();

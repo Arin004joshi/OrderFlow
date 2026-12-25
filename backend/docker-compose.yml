@@ -1,0 +1,42 @@
+name: exchange-v0
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: orderflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER in backend/.env}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}"
+      POSTGRES_DB: "${POSTGRES_DB:?Set POSTGRES_DB in backend/.env}"
+    ports:
+      - "${POSTGRES_BIND_ADDRESS:?Set POSTGRES_BIND_ADDRESS in backend/.env}:${POSTGRES_PORT:?Set POSTGRES_PORT in backend/.env}:5432"
+    volumes:
+      - orderflow_pgdata_v0:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: orderflow-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_BIND_ADDRESS:?Set REDIS_BIND_ADDRESS in backend/.env}:${REDIS_PORT:?Set REDIS_PORT in backend/.env}:6379"
+    volumes:
+      - orderflow_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  orderflow_pgdata_v0:
+    external: true
+    name: orderflow_pgdata_v0
+  orderflow_redis_data:

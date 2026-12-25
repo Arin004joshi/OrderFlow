@@ -4,16 +4,29 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev:api": "tsx watch src/index.ts",
+    "dev:engine": "tsx watch src/engine/index.ts",
+    "dev:ws": "tsx watch src/ws/index.ts",
+    "dev": "concurrently -k -n api,engine,ws -c blue,green,magenta \"npm:dev:api\" \"npm:dev:engine\" \"npm:dev:ws\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "start:api": "node dist/index.js",
+    "start:engine": "node dist/engine/index.js",
+    "start:ws": "node dist/ws/index.js",
+    "start": "concurrently -k -n api,engine,ws -c blue,green,magenta \"npm:start:api\" \"npm:start:engine\" \"npm:start:ws\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "postinstall": "prisma skills sync || exit 0",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "db:init": "prisma db init",
+    "db:update": "prisma db update",
+    "db:verify": "prisma db verify"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@prisma/client": "^7.10.1",
     "@prisma/orm-family-sql": "^8.0.1",
     "@prisma/orm-framework": "^8.0.1",
     "@prisma/orm-postgres": "^8.0.1",
@@ -41,6 +54,9 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/ws": "^8.18.2",
-    "prisma": "^8.0.1"
+    "concurrently": "^10.1.0",
+    "prisma": "^8.0.1",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
   }
 }

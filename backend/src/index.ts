@@ -1,5 +1,4 @@
-import dotenv from "dotenv";
-dotenv.config();
+import "dotenv/config";
 
 import express, { type Application } from "express";
 import cookieParser from "cookie-parser";
@@ -14,7 +13,10 @@ app.use(cookieParser());
 app.use("/api/v1", authRoutes);
 app.use("/api/v1", orderRoutes);
 
-const port: number = 3000;
+const port = Number(process.env.PORT);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT must be a valid TCP port");
+}
 
 app.get("/", (req, res) => {
   res.json({ message: "Server is running!" });
